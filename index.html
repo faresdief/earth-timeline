@@ -26,7 +26,7 @@ button:not([aria-disabled="true"]):active{transform:scale(.98)}
 :where(button,input,summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .card{background:#fff;border:1px solid var(--rule);border-radius:20px;overflow:hidden;box-shadow:0 16px 46px -36px #1a304c70}
 .hero{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);min-height:clamp(300px,52vh,518px);align-items:stretch}
-.visual{position:relative;display:grid;place-items:center;isolation:isolate;padding:12px;background:#fff}
+.visual{position:relative;display:grid;grid-template-rows:auto auto;align-content:center;place-items:center;row-gap:.35rem;isolation:isolate;padding:12px;background:#fff}
 .globe-wrap{position:relative;width:min(100%,50vmin,500px);aspect-ratio:1;isolation:isolate}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .globe-wrap[data-rendered] canvas{opacity:1}
@@ -72,6 +72,25 @@ details ul{padding-left:1.25rem;margin:.45rem 0;line-height:1.6}
 a{color:var(--blue);text-underline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .render-note{position:absolute;bottom:1%;left:.65rem;right:.65rem;text-align:center;color:var(--muted);font-size:.875rem;line-height:1.4;margin:0;background:#fffffff0;z-index:2}
+.era-tag{
+  display:flex;align-items:baseline;justify-content:center;gap:.45rem;
+  max-width:100%;padding:.22rem .7rem;border-radius:999px;
+  background:#fff;border:1px solid #cfd9e6;
+  box-shadow:0 10px 24px -20px #1a304c;
+  color:var(--ink);white-space:nowrap;overflow:hidden;
+}
+.era-tag-name{font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis}
+.era-tag-date{font-size:.8rem;font-weight:640;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.era-tag[data-pulse="true"]{animation:eraPop .5s ease-out}
+@keyframes eraPop{
+  0%{box-shadow:0 0 0 4px #215da230,0 10px 24px -20px #1a304c}
+  100%{box-shadow:0 0 0 0 #215da200,0 10px 24px -20px #1a304c}
+}
+@media(max-width:650px){
+  .era-tag{padding:.16rem .58rem;gap:.36rem}
+  .era-tag-name{font-size:.92rem}
+  .era-tag-date{font-size:.74rem}
+}
 @media(max-width:650px){
   main{width:calc(100% - 28px);padding-block:1rem}
   .mast{gap:.6rem;margin-bottom:.85rem}
@@ -114,6 +133,7 @@ a{color:var(--blue);text-underline-offset:2px}
   <article class="card" aria-label="Interactive timeline">
     <div class="hero">
       <div class="visual">
+        <p class="era-tag" id="era-tag" aria-hidden="true" data-pulse="false"><span class="era-tag-name" id="era-tag-name">Earth</span><span class="era-tag-date" id="era-tag-date">Today</span></p>
         <div class="globe-wrap" id="globe-wrap" aria-hidden="true"><div class="shadow"></div><div class="fallback"></div><canvas id="globe"></canvas></div>
         <p class="render-note" id="render-note" hidden></p>
       </div>
@@ -514,6 +534,10 @@ void main(){
   const date = document.getElementById('date');
   const note = document.getElementById('note');
   const eyebrow = document.getElementById('eyebrow');
+  const eraTag = document.getElementById('era-tag');
+  const eraTagName = document.getElementById('era-tag-name');
+  const eraTagDate = document.getElementById('era-tag-date');
+  let eraPulseTimer = 0;
   const begin = document.getElementById('begin');
   const end = document.getElementById('end');
   const status = document.getElementById('status');
@@ -612,6 +636,17 @@ void main(){
     date.textContent = era.label;
     note.textContent = era.note;
     eyebrow.textContent = `Milestone ${String(idx + 1).padStart(2, '0')} / ${count}`;
+    if (eraTagName && eraTagDate) {
+      eraTagName.textContent = era.name;
+      eraTagDate.textContent = era.label;
+      if (eraTag) {
+        eraTag.setAttribute('data-pulse', 'false');
+        void eraTag.offsetWidth;
+        eraTag.setAttribute('data-pulse', 'true');
+        clearTimeout(eraPulseTimer);
+        eraPulseTimer = setTimeout(() => eraTag.setAttribute('data-pulse', 'false'), 520);
+      }
+    }
     slider.setAttribute('aria-valuetext', accessible);
     previous.setAttribute('aria-disabled', String(idx === 0));
     next.setAttribute('aria-disabled', String(idx === count - 1));
