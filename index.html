@@ -54,10 +54,43 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .timeline-bottom [data-active]{color:var(--blue)}
 .rail{position:relative;height:48px;isolation:isolate}
 .ticks{position:absolute;inset:0 9px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.tick{width:max(1px,.16%);height:26px;flex:none;background:var(--rail);border-radius:1px;transform:scaleY(.5);transition:background-color .3s ease,box-shadow .3s ease}
-.tick.near{background:#3d6293;box-shadow:0 0 7px 1px #3d62935c,0 0 2px #3d629380}
+.tick{width:max(1px,.16%);height:26px;flex:none;background:var(--era,var(--rail));opacity:.62;border-radius:1px;transform:scaleY(.5);transition:background-color .3s ease,box-shadow .3s ease,opacity .3s ease}
+.tick.near{opacity:1;box-shadow:0 0 7px 1px color-mix(in srgb,var(--era,#3d6293) 55%,transparent),0 0 2px var(--era,#3d6293)}
 .rail-fill{position:absolute;inset:0 9px;bottom:auto;top:calc(50% + 15px);height:2px;background:#e8edf3;pointer-events:none;overflow:hidden;border-radius:2px}
-.rail-fill::before{content:"";display:block;background:linear-gradient(90deg,#7ba6d4,#5f83ad);width:100%;height:100%;transform:scaleX(var(--pos));transform-origin:left;box-shadow:0 0 8px #5f83ad66}
+.rail-fill::before{content:"";display:block;background:var(--era-grad,linear-gradient(90deg,#7ba6d4,#5f83ad));width:100%;height:100%;transform:scaleX(var(--pos));transform-origin:left;box-shadow:0 0 8px #5f83ad66}
+/* v8 earth-timeline-visual-2026-12-15: faint stars, a thin orbit ring, an era-coloured rail */
+.visual .space{position:absolute;inset:10px;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px;background:radial-gradient(125% 105% at 50% 38%,#0e2138 0%,#081426 58%,#04080f 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(120,170,230,.14)}
+.space .stars{position:absolute;inset:0;display:block;background-repeat:repeat;will-change:opacity;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,#000 62%,transparent 100%);
+  mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,#000 62%,transparent 100%)}
+.space .s1{background-size:190px 190px;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%),
+    radial-gradient(1.1px 1.1px at 68% 16%,rgba(206,224,255,.85),rgba(206,224,255,0) 100%),
+    radial-gradient(1px 1px at 41% 74%,rgba(255,255,255,.8),rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 84% 62%,rgba(214,226,255,.9),rgba(214,226,255,0) 100%),
+    radial-gradient(.9px .9px at 12% 88%,rgba(255,255,255,.7),rgba(255,255,255,0) 100%),
+    radial-gradient(1.2px 1.2px at 56% 44%,rgba(255,255,255,.5),rgba(255,255,255,0) 100%);
+  animation:starTwinkle 7s ease-in-out infinite alternate}
+.space .s2{background-size:290px 290px;
+  background-image:
+    radial-gradient(1.3px 1.3px at 34% 62%,rgba(255,255,255,.9),rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 76% 34%,rgba(198,216,255,.8),rgba(198,216,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 52% 88%,rgba(255,255,255,.7),rgba(255,255,255,0) 100%),
+    radial-gradient(.9px .9px at 91% 72%,rgba(255,255,255,.6),rgba(255,255,255,0) 100%);
+  animation:starTwinkle 11s ease-in-out infinite alternate-reverse}
+@keyframes starTwinkle{from{opacity:.45}to{opacity:.95}}
+.visual .era-tag{position:relative;z-index:3}
+.visual .globe-wrap{z-index:2}
+.orbit{position:absolute;inset:-4%;z-index:0;pointer-events:none;transform:rotateX(73deg);transform-style:preserve-3d}
+.orbit.front{z-index:4;clip-path:inset(50% 0 0 0);filter:drop-shadow(0 0 5px rgba(120,180,255,.4))}
+.orbit::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(172,208,244,.42)}
+.orbit i{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(150,190,235,0) 0deg,rgba(150,190,235,0) 214deg,rgba(186,214,247,.35) 258deg,rgba(226,240,255,.95) 300deg,rgba(186,214,247,.35) 342deg,rgba(150,190,235,0) 360deg);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:orbitTurn 19s linear infinite}
+@keyframes orbitTurn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 input[type=range]{position:absolute;inset:0;appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:transparent;cursor:ew-resize;border-radius:8px;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:28px;background:transparent}
 input[type=range]::-moz-range-track{height:28px;background:transparent}
@@ -80,7 +113,7 @@ a{color:var(--blue);text-underline-offset:2px}
   color:var(--ink);white-space:nowrap;overflow:hidden;
 }
 .era-tag-name{font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:700;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis}
-.era-tag-date{font-size:14px;font-weight:640;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap} /* earth-timeline-font-fix-2026-12-14 */
+.era-tag-date{font-size:14px;font-weight:640;color:var(--era-now,var(--blue));font-variant-numeric:tabular-nums;white-space:nowrap} /* earth-timeline-font-fix-2026-12-14 */
 .era-tag[data-pulse="true"]{animation:eraPop .5s ease-out}
 @keyframes eraPop{
   0%{box-shadow:0 0 0 4px #215da230,0 10px 24px -20px #1a304c}
@@ -134,8 +167,9 @@ a{color:var(--blue);text-underline-offset:2px}
   <article class="card" aria-label="Interactive timeline">
     <div class="hero">
       <div class="visual">
+        <div class="space" aria-hidden="true"><i class="stars s1"></i><i class="stars s2"></i></div>
         <p class="era-tag" id="era-tag" aria-hidden="true" data-pulse="false"><span class="era-tag-name" id="era-tag-name">Earth</span><span class="era-tag-date" id="era-tag-date">Today</span></p>
-        <div class="globe-wrap" id="globe-wrap" aria-hidden="true"><div class="shadow"></div><div class="fallback"></div><canvas id="globe"></canvas></div>
+        <div class="globe-wrap" id="globe-wrap" aria-hidden="true"><div class="orbit"><i></i></div><div class="shadow"></div><div class="fallback"></div><canvas id="globe"></canvas><div class="orbit front"><i></i></div></div>
         <p class="render-note" id="render-note" hidden></p>
       </div>
       <div class="info" id="info">
@@ -564,6 +598,27 @@ void main(){
   }
   ticksEl.appendChild(frag);
 
+  // v8: the rail is coloured by the era it crosses, taken from each era's own palette
+  const ERA_HUE = ['#cf4a17','#6b6259','#b42318','#174a86','#0f766e','#0e7490','#2b7fb8','#8a6a2e','#a3411c','#166534'];
+  const ERA_INK = ERAS.map((era, ei) => {
+    const hexv = (ERA_HUE[ei] || '#174a86').replace('#', '');
+    let r = parseInt(hexv.slice(0, 2), 16), g = parseInt(hexv.slice(2, 4), 16), b = parseInt(hexv.slice(4, 6), 16);
+    const lin = ch => { ch /= 255; return ch <= .03928 ? ch / 12.92 : Math.pow((ch + .055) / 1.055, 2.4); };
+    const rel = () => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+    let guard = 0;
+    while (1.05 / (rel() + .05) < 3.1 && guard++ < 60) { r = Math.round(r * .92); g = Math.round(g * .92); b = Math.round(b * .92); }
+    return `rgb(${r} ${g} ${b})`;
+  });
+  function eraAt(p) {
+    for (let i = 0; i < count - 1; i++) if (p < (ERAS[i].at + ERAS[i + 1].at) / 2) return i;
+    return count - 1;
+  }
+  for (let i = 0; i < TICKS; i++) {
+    ticks[i].style.setProperty('--era', ERA_INK[eraAt(TICKS > 1 ? i / (TICKS - 1) : 0)]);
+  }
+  rail.style.setProperty('--era-grad',
+    'linear-gradient(90deg,' + ERAS.map((e, i) => `${ERA_INK[i]} ${(e.at * 100).toFixed(1)}%`).join(',') + ')');
+
   let target = frozen ? clamp(Number.parseFloat(query.get('p')) || 0) : 1;
   let shown = target;
   let rotation = Number.isFinite(rotValue) ? rotValue % (2 * Math.PI) : 0;
@@ -664,6 +719,7 @@ void main(){
     }
     firstSelect = false;
     const c = era.sphere < .5 ? era.atmo : era.sea;
+    if (eraTag) eraTag.style.setProperty('--era-now', ERA_INK[idx]);
     globe.style.setProperty('--fallback-base', `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`);
     globe.style.setProperty('--fallback-light', `rgb(${c.map(v => Math.round((.46 + .54 * v) * 255)).join(' ')})`);
     globe.style.setProperty('--sphere', era.sphere);
