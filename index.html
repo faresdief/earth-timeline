@@ -941,7 +941,9 @@ void main(){
     prevShown = shown;
     if (Math.abs(moved) > 1e-5 && !reduceMotion) spin += moved * 4.4;
     spin *= Math.exp(-dt * 2.6);
+    
     if (spin > 4) spin = 4;
+      
     else if (spin < -4) spin = -4;
     if (Math.abs(spin) < .002) spin = 0;
     if (playing || spin) { rotation = (rotation + dt * (.055 + spin)) % (2 * Math.PI); }
